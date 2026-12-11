@@ -1,0 +1,14 @@
+[
+  {"id": "genlayer", "name": "Uses GenLayer", "weight": 3, "levels": [
+    "No GenLayer Intelligent Contract in the code.",
+    "Has a GenLayer contract, but the product would work the same without validators reasoning (plain storage or a single LLM call nobody checks).",
+    "A GenLayer contract is central: validators fetch web data or use an LLM and must agree, and the product depends on that."]},
+  {"id": "complete", "name": "Working product", "weight": 2, "levels": [
+    "Placeholder, template or sample code with no real product of its own.",
+    "A real product with its main path implemented, but thin: few tests or a missing piece.",
+    "A complete product: contract, client and tests for the main flows."]},
+  {"id": "docs", "name": "Documentation", "weight": 1, "levels": [
+    "No README, or a README of a few lines.",
+    "A README that explains what it is and how to run it.",
+    "A README that explains the problem, how it works, how to run it and its limits."]}
+]
