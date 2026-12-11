@@ -42,7 +42,17 @@ If validators still disagree, nothing is stored and anyone can try again. See [d
 
 ## Verified on GenLayer Studio
 
-<!-- RESULTS -->
+`scripts/e2e_studio.py` on studio-dev, 2026-12-11, contract `0x650bAee30F473A7481E3fC4dbA9039f8BC3493df`. This run used real validators, real fetches and real LLMs:
+
+| Team (repo @ commit) | Bands (GenLayer / complete / docs) | Total | Result |
+|---|---|---|---|
+| moltaphet/Recount @ 16ea96d | 2 / 2 / 2 | 12/12 | 1st, **5 GEN** received |
+| genlayerlabs/genlayer-project-boilerplate @ e685f1f | 2 / 2 / 2 | 12/12 | 2nd on the tie-break (submitted later), **3 GEN** received |
+| octocat/Hello-World @ 7fd1a60 | 0 / 0 / 0 | 0/12 | no prize: a total of 0 never wins |
+
+- Pool 10 GEN, split 50/30/20. The unfilled third place (2 GEN) went back to the organizer, and the contract ended at exactly 0. Both prizes were checked to the wei.
+- Both files and tree came from jsDelivr, the first provider.
+- The boilerplate's first `score` call ended `MAJORITY_DISAGREE`: validators did not all pick the same band, so nothing was stored. The second call agreed. This is the exact-agreement rule doing its job; it never stores a disputed band.
 
 ## Run it
 
