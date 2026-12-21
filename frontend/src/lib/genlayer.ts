@@ -58,8 +58,20 @@ export function openTemporaryAccount(): Wallet {
 
 // ---------------------------------------------------------------- reads
 
+const RATE_LIMITED = /rate limit|-32029|-32429|\b429\b/i;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// Studio limits requests per IP (about 30 a minute). Reads are safe to repeat, so a rate-limited
+// read waits and tries again instead of failing the page.
 async function read<T>(functionName: string, args: unknown[] = []): Promise<T> {
-  return (await reader.readContract({ address: CONTRACT, functionName, args: args as never })) as T;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return (await reader.readContract({ address: CONTRACT, functionName, args: args as never })) as T;
+    } catch (err) {
+      if (attempt >= 4 || !RATE_LIMITED.test(String(err))) throw err;
+      await sleep(8000 * (attempt + 1));
+    }
+  }
 }
 
 export interface Criterion { id: string; name: string; weight: number; levels: string[] }

@@ -13,7 +13,8 @@ export default function Stage({ board, maxTotal, judging = false }: { board: Boa
         {ORDER.map((place) => {
           const row = byPlace.get(place);
           const share = row ? pct(row.total, maxTotal) : 0;
-          const height = 46 + [0, 120, 84, 60][place] * (row ? 0.55 + share / 220 : 0.45);
+          // Empty plinths keep podium proportions; filled blocks grow with the score.
+          const height = row ? 46 + [0, 120, 84, 60][place] * (0.55 + share / 220) : [0, 150, 112, 82][place];
           return (
             <div key={place} className={`block block-${place}${row ? "" : " block-empty"}`} style={{ ["--h" as string]: `${height}px` }}>
               <div className="block-label">

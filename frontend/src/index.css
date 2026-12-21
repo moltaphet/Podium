@@ -105,7 +105,7 @@ main { padding: 0 clamp(1rem, 4vw, 3rem); max-width: 1240px; margin: 0 auto; }
 .hint { color: var(--muted); font-size: 0.82rem; margin-top: 0.6rem; }
 .connect { display: grid; gap: 0.4rem; }
 
-.pill { display: inline-block; font: 600 0.7rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 0.38rem 0.6rem; border-radius: 99px; border: 1px solid currentColor; }
+.pill { display: inline-block; white-space: nowrap; font: 600 0.7rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 0.38rem 0.6rem; border-radius: 99px; border: 1px solid currentColor; }
 .pill-submissions { color: var(--silver); }
 .pill-judging { color: var(--gold); }
 .pill-ready { color: var(--bronze); }

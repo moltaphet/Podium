@@ -35,7 +35,7 @@ export default function EventPage({ id, wallet, onWallet }: { id: number; wallet
 
   useEffect(() => {
     load();
-    const t = setInterval(load, 45_000);
+    const t = setInterval(() => { if (!document.hidden) load(); }, 60_000);
     return () => clearInterval(t);
   }, [load]);
 
