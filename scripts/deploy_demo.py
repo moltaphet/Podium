@@ -1,4 +1,4 @@
-"""Deploy Podium and open the three demo events the live site shows (about an hour).
+"""Deploy Podium and open the three demo events the live site shows (about two hours).
 
 Usage:  ~/.venvs/genlayer/bin/python -u scripts/deploy_demo.py [studio-dev|studionet]
 
@@ -70,6 +70,7 @@ def retry(fn, tries=60):
         except Exception as e:
             if i == tries - 1 or not any(w in str(e) for w in TRANSIENT):
                 raise
+            print("  waiting 60 s:", str(e)[:100], flush=True)
             time.sleep(60)
 
 
@@ -98,6 +99,9 @@ def send(who, fn, args, value=0, fees=None, landed=None, wait="decided"):
 
 
 def until(ts):
+    """Wait for chain time to pass ts. Studio's clock tracks real time (checked to 1 s), so sleep on the
+    local clock and confirm with one read: polling get_time burns Studio's 500-requests-an-hour quota."""
+    time.sleep(max(0, ts - time.time()) + 5)
     while view("get_time") <= ts:
         time.sleep(30)
 
@@ -122,8 +126,11 @@ def enter(event_id, entries):
     return ids
 
 
-def score(sid):
+def score(sid, deadline):
     for _ in range(4):
+        if view("get_time") >= deadline - 120:
+            print("score", sid, "skipped: judging closes too soon", flush=True)
+            return
         send(organizer, "score", [sid], landed=lambda: view("get_submission", sid)["status"] != "SUBMITTED")
         s = view("get_submission", sid)
         if s["status"] != "SUBMITTED":
@@ -143,7 +150,7 @@ for name in (".env.local", ".env.production"):
 now = view("get_time")
 cup_submit = builders_submit = now + 1800
 cup = event("Podium launch cup", "Build a product where GenLayer validators have to reason, not just store data.",
-            cup_submit, cup_submit + 2700, 12 * GEN, [5000, 3000, 2000])
+            cup_submit, cup_submit + 5400, 12 * GEN, [5000, 3000, 2000])
 builders = event("GenLayer builders cup", "Ship an Intelligent Contract that reads the web or uses an LLM, with a client people can use.",
                  builders_submit, builders_submit + 60 * DAY, 20 * GEN, [5000, 3000, 2000])
 cup_ids = enter(cup, CUP)
@@ -153,12 +160,14 @@ open_call = event("Open call: build on GenLayer", "Submit any public GenLayer pr
 print("events", cup, builders, open_call, flush=True)
 
 until(cup_submit)
-for sid in cup_ids + builders_ids[:2]:
-    score(sid)
+for sid in cup_ids:
+    score(sid, cup_submit + 5400)
+for sid in builders_ids[:2]:
+    score(sid, builders_submit + 60 * DAY)
 print("BOARD cup", [(r["name"], r["total"], r["place"], r["prize"]) for r in view("leaderboard", cup)], flush=True)
 print("BOARD builders", [(r["name"], r["total"]) for r in view("leaderboard", builders)], flush=True)
 
-until(cup_submit + 2700)
+until(cup_submit + 5400)
 recips = [r["to"] for r in view("payout_plan", cup)["recipients"]]
 send(organizer, "finalize", [cup], fees=lambda: retry(lambda: transfer_fees(c, recips)),
      landed=lambda: view("get_event", cup)["finalized"], wait="finalized")
