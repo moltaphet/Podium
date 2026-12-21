@@ -5,6 +5,8 @@ Organizers lock the prize pool and a written rubric. Teams submit a GitHub repo 
 
 <p align="center"><a href="https://podium-genlayer.vercel.app/"><strong>Live demo</strong></a> · <a href="docs/DESIGN.md">Design</a> · <a href="contracts/podium.py">Contract</a></p>
 
+<p align="center"><img src="docs/media/cup.jpg" width="860" alt="The Podium launch cup, paid out: Recount first with 12/12 and 6 GEN, the GenLayer project boilerplate second with 11/12 and 3.6 GEN"></p>
+
 ---
 
 ## The problem
@@ -28,6 +30,17 @@ Hackathon judging is where trust breaks down at web3 events:
    The score is stored only if **every validator built the identical digest and chose the identical band for every criterion**.
 4. **The contract pays.** After judging ends, anyone can call `finalize`. The contract computes weighted totals, ranks the teams (ties go to the earlier submission), pays each place its share, and returns the rest to the organizer. Every team can see its bands, a reason for each, and exactly which files the validators read.
 
+<table>
+<tr>
+<td width="50%"><img src="docs/media/scorecards.jpg" alt="Scorecards: a band and a validator-written reason for every criterion, next to the frozen rubric"></td>
+<td width="50%"><img src="docs/media/builders.jpg" alt="The GenLayer builders cup while judging is open: one team scored, others waiting for anyone to trigger scoring"></td>
+</tr>
+<tr>
+<td><img src="docs/media/home.jpg" alt="Home page: 'Judged by the rubric. Not by who you know.' with the podium of the launch cup"></td>
+<td align="center"><img src="docs/media/mobile.jpg" width="240" alt="The event page on a phone"></td>
+</tr>
+</table>
+
 ## Why exact agreement, not "close enough"
 
 The obvious design lets validators accept a band within ±1 of the leader's. We didn't, because then two validators who would pay different teams could both accept the same result. Here the bands are the only thing the LLM decides. Totals, ranking and payouts are pure functions of the bands. So if the stored result passed consensus, every validator would have paid exactly the same amounts.
@@ -41,6 +54,26 @@ What keeps exact agreement reachable:
 If validators still disagree, nothing is stored and anyone can try again. See [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Verified on GenLayer Studio
+
+### The live demo (`scripts/deploy_demo.py`, 2026-12-21)
+
+Contract [`0x0EB508e5B463637aD9de04bd820E3f61d77b8167`](https://explorer-studio-dev.genlayer.com/address/0x0EB508e5B463637aD9de04bd820E3f61d77b8167) on studio-dev. All five `score` calls reached consensus on the first try.
+
+| Event | Team | Bands (GenLayer / complete / docs) | Total | Outcome |
+|---|---|---|---|---|
+| Podium launch cup (12 GEN, paid out) | Recount | 2 / 2 / 2 | 12/12 | 1st, **6 GEN** paid |
+| | genlayer-project-boilerplate | 2 / 2 / 1 | 11/12 | 2nd, **3.6 GEN** paid |
+| | octocat/Hello-World | 0 / 0 / 0 | 0/12 | under the 25% minimum, no prize; 2.4 GEN returned to the organizer |
+| GenLayer builders cup (20 GEN, judging open until Feb 2027) | intelligent-oracle | 2 / 2 / 2 | 12/12 | leading |
+| | octocat/Hello-World | 0 / 0 / 0 | 0/12 | |
+| | trivia-faucet, genlayer-project-boilerplate | | | left unscored, so visitors can trigger real consensus themselves |
+| Open call (5 GEN) | | | | taking submissions for 60 days |
+
+After `finalize`, the balances were checked on-chain: the contract held exactly the other two pools (25 GEN), and the winners had received exactly 6 and 3.6 GEN.
+
+Lesson from the first attempt: the script polled `get_time` every 30 s while a browser tab kept refreshing. Together they used up Studio's 500-requests-an-hour quota, and scoring started only after the cup's judging had closed. The contract correctly refused every late `score` call (`[EXPECTED] judging is over`). The script now sleeps on the local clock (Studio's clock matches it to a second), and the frontend stops refreshing after 20 minutes.
+
+### The end-to-end test (`scripts/e2e_studio.py`, 2026-12-11)
 
 `scripts/e2e_studio.py` on studio-dev, 2026-12-11, contract `0x650bAee30F473A7481E3fC4dbA9039f8BC3493df`. This run used real validators, real fetches and real LLMs:
 

@@ -63,8 +63,9 @@ allocations can both pass").
 
 The cost is that a borderline submission may not reach agreement on the first try. Then nothing
 is stored and anyone can call `score` again. Three coarse bands with written descriptions, the
-"lower band when in doubt" rule and a fixed digest keep that rare. In the end-to-end run below,
-every submission agreed on the first attempt.
+"lower band when in doubt" rule and a fixed digest keep that rare. On studio-dev, 7 of 8 live
+`score` calls agreed on the first try. The eighth (the GenLayer project boilerplate, in the
+2026-12-11 end-to-end run) ended `MAJORITY_DISAGREE`, stored nothing, and agreed on the retry.
 
 Free-text reasons are not compared. Which provider the leader reached is stored for
 transparency only and is never compared.
