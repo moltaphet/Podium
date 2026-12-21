@@ -5,7 +5,9 @@ import { gen, pct } from "../lib/format";
 const ORDER = [2, 1, 3]; // left to right: 2nd, 1st, 3rd
 
 export default function Stage({ board, maxTotal, judging = false }: { board: BoardRow[]; maxTotal: number; judging?: boolean }) {
-  const byPlace = new Map(board.slice(0, 3).map((r, i) => [i + 1, r]));
+  // Only teams that hold a prize place stand on the podium: a team under the event's minimum score
+  // ranks on the scoreboard but wins nothing, so it must not look like a medallist.
+  const byPlace = new Map(board.filter((r) => r.place >= 1 && r.place <= 3).map((r) => [r.place, r]));
   return (
     <div className={`stage${judging ? " stage-judging" : ""}`} aria-label="Podium: the current top three">
       <div className="stage-floor" aria-hidden="true" />

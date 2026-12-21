@@ -2,6 +2,14 @@ import type { Criterion, Submission } from "../lib/genlayer";
 import { date, short } from "../lib/format";
 
 const BAND_NAME = ["Low", "Mid", "High"];
+const MAX_REASON_LEN = 200; // the contract stores at most this many characters per reason
+
+/** A reason the contract cut at its limit ends mid-word: trim to the last whole word and mark it. */
+function reasonText(text: string): string {
+  if (text.length < MAX_REASON_LEN) return text;
+  const cut = text.slice(0, text.lastIndexOf(" "));
+  return cut.replace(/[\s,;:]+$/, "") + "…";
+}
 
 export default function Scorecard({ s, rubric, maxTotal, rank, prize, children }: {
   s: Submission; rubric: Criterion[]; maxTotal: number; rank?: number; prize?: string; children?: React.ReactNode;
@@ -42,7 +50,7 @@ export default function Scorecard({ s, rubric, maxTotal, rank, prize, children }
                     {BAND_NAME[band]}
                   </span>
                 </div>
-                <p className="reason">{s.reasons[c.id] || c.levels[band]}</p>
+                <p className="reason">{reasonText(s.reasons[c.id] || c.levels[band])}</p>
               </li>
             );
           })}
