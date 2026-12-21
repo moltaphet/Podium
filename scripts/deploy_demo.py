@@ -1,4 +1,4 @@
-"""Deploy Podium and open the three demo events the live site shows (about 40 minutes).
+"""Deploy Podium and open the three demo events the live site shows (about an hour).
 
 Usage:  ~/.venvs/genlayer/bin/python -u scripts/deploy_demo.py [studio-dev|studionet]
 
@@ -77,7 +77,7 @@ def view(fn, *a):
     return retry(lambda: c.read_contract(address=addr, function_name=fn, args=list(a), account=organizer))
 
 
-def send(who, fn, args, value=0, fees=None, landed=None):
+def send(who, fn, args, value=0, fees=None, landed=None, wait="decided"):
     """Write with fees; a dropped connection is resent only if `landed()` says it did not land."""
     for attempt in range(5):
         f = fees() if fees else retry(lambda: generic(c))
@@ -91,7 +91,7 @@ def send(who, fn, args, value=0, fees=None, landed=None):
             time.sleep(90)
             if retry(landed):
                 return True
-    r = retry(lambda: c.wait_for_transaction_receipt(transaction_hash=tx, wait_until="finalized", interval=10000, retries=180))
+    r = retry(lambda: c.wait_for_transaction_receipt(transaction_hash=tx, wait_until=wait, interval=10000, retries=180))
     ok = is_successful(r)
     print(fn, args[:2], tx, "OK" if ok else "FAILED", flush=True)
     return ok
@@ -141,9 +141,9 @@ for name in (".env.local", ".env.production"):
     (ROOT / "frontend" / name).write_text(f"VITE_PODIUM_ADDRESS={addr}\nVITE_PODIUM_NETWORK={network}\n")
 
 now = view("get_time")
-cup_submit = builders_submit = now + 900
+cup_submit = builders_submit = now + 1800
 cup = event("Podium launch cup", "Build a product where GenLayer validators have to reason, not just store data.",
-            cup_submit, cup_submit + 1500, 12 * GEN, [5000, 3000, 2000])
+            cup_submit, cup_submit + 2700, 12 * GEN, [5000, 3000, 2000])
 builders = event("GenLayer builders cup", "Ship an Intelligent Contract that reads the web or uses an LLM, with a client people can use.",
                  builders_submit, builders_submit + 60 * DAY, 20 * GEN, [5000, 3000, 2000])
 cup_ids = enter(cup, CUP)
@@ -158,9 +158,9 @@ for sid in cup_ids + builders_ids[:2]:
 print("BOARD cup", [(r["name"], r["total"], r["place"], r["prize"]) for r in view("leaderboard", cup)], flush=True)
 print("BOARD builders", [(r["name"], r["total"]) for r in view("leaderboard", builders)], flush=True)
 
-until(cup_submit + 1500)
+until(cup_submit + 2700)
 recips = [r["to"] for r in view("payout_plan", cup)["recipients"]]
 send(organizer, "finalize", [cup], fees=lambda: retry(lambda: transfer_fees(c, recips)),
-     landed=lambda: view("get_event", cup)["finalized"])
+     landed=lambda: view("get_event", cup)["finalized"], wait="finalized")
 e = view("get_event", cup)
 print("DONE finalized", e["finalized"], "winners", e["winners"], "returned", e["returned"], flush=True)
