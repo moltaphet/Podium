@@ -20,15 +20,17 @@ export default function Home() {
         if (!live) return;
         setEvents(list);
         setNow(t);
-        // Feature the newest event that already has scores, else the newest one.
-        for (const e of list) {
+        // Feature the newest event with a full podium (three scored teams), else the newest with any
+        // score. Reads are sequential and stop early: Studio limits requests per IP.
+        let pick: { id: number; rows: BoardRow[] } | null = null;
+        for (const e of list.slice(0, 6)) {
           const rows = await leaderboard(e.id);
-          if (rows.length || e === list[list.length - 1]) {
-            if (!live) return;
-            setBoard(rows);
-            setFeatured(await getEvent(e.id));
-            break;
-          }
+          if (rows.length >= 3) { pick = { id: e.id, rows }; break; }
+          if (rows.length && !pick) pick = { id: e.id, rows };
+        }
+        if (pick && live) {
+          setBoard(pick.rows);
+          setFeatured(await getEvent(pick.id));
         }
       } catch (e) {
         if (live) setError(explain(e));

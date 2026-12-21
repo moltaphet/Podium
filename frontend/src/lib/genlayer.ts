@@ -288,6 +288,7 @@ export function explain(err: unknown): string {
   if (m) return m[0].replace(/^\[\w+\] /, "");
   if (/user rejected|denied/i.test(text)) return "You cancelled the signature.";
   if (/rate limit|-32029|-32429|\b429\b/i.test(text)) {
+    if (/per hour/i.test(text)) return "GenLayer Studio allows 500 requests an hour from one connection, and yours has used them. Reload in a few minutes.";
     return "GenLayer Studio is limiting requests from your connection right now. If your request was already sent it will still be processed: wait a minute and reload before trying again.";
   }
   return text.length > 220 ? text.slice(0, 220) + "…" : text;

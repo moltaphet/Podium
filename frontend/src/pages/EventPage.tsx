@@ -35,7 +35,13 @@ export default function EventPage({ id, wallet, onWallet }: { id: number; wallet
 
   useEffect(() => {
     load();
-    const t = setInterval(() => { if (!document.hidden) load(); }, 60_000);
+    // Refresh while someone is looking, for 20 minutes at most: Studio allows 500 reads an hour per IP,
+    // and a forgotten tab must not use them up.
+    const started = Date.now();
+    const t = setInterval(() => {
+      if (Date.now() - started > 20 * 60_000) clearInterval(t);
+      else if (!document.hidden) load();
+    }, 60_000);
     return () => clearInterval(t);
   }, [load]);
 
