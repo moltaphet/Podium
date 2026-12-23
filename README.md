@@ -101,10 +101,10 @@ cd scripts && ~/.venvs/genlayer/bin/python -u e2e_studio.py studio-dev
 ~/.venvs/genlayer/bin/python -u scripts/deploy_demo.py studio-dev
 
 # frontend
-cd frontend && npm install && npm run dev
+cd frontend && npm install && npm run dev -- --mode production
 ```
 
-The frontend reads `VITE_PODIUM_ADDRESS` and `VITE_PODIUM_NETWORK` (`studio-dev` or `studionet`) from `frontend/.env.local`; `deploy_demo.py` writes them for you. Visitors can use a temporary in-browser account with test GEN from Studio's faucet, or MetaMask.
+The frontend reads `VITE_PODIUM_ADDRESS` and `VITE_PODIUM_NETWORK` (`studio-dev` or `studionet`) from `frontend/.env.production`, which holds the live demo contract; `deploy_demo.py` replaces them with your own copy. Visitors can use a temporary in-browser account with test GEN from Studio's faucet, or MetaMask.
 
 ## Layout
 
