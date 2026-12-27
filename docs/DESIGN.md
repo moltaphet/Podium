@@ -23,7 +23,8 @@ commit:
 3. The **largest source files** (by extension, skipping `node_modules/`, `dist/`, `vendor/`,
    lock files, minified files and anything over 200 KB), up to the event's `max_files`, each
    truncated to `max_file_chars`. Content from jsDelivr's CDN, falling back to
-   raw.githubusercontent.com.
+   raw.githubusercontent.com. Every path is percent-encoded (keeping `/`), so a name holding `#`,
+   `?` or `%` is read as itself and never as the file its unencoded URL would name.
 
 For a fixed commit both providers serve **identical bytes** and identical file sizes. We
 checked this (76 of 76 paths and sizes, and SHA-256 of the contents, on 2026-12-11), so a

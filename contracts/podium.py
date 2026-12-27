@@ -30,6 +30,7 @@ Design: docs/DESIGN.md.
 import datetime
 import json
 from dataclasses import dataclass
+from urllib.parse import quote
 
 import genlayer as gl
 from genlayer.types import *
@@ -435,6 +436,8 @@ def _tree_github(repo: str, commit: str) -> dict:
 
 
 def _file_urls(repo: str, commit: str, path: str) -> list:
+    # A path may hold #, ? or %: unencoded, the provider would serve a different file under this name.
+    path = quote(path, safe="/")
     return [
         ("cdn.jsdelivr.net", f"https://cdn.jsdelivr.net/gh/{repo}@{commit}/{path}"),
         ("raw.githubusercontent.com", f"https://raw.githubusercontent.com/{repo}/{commit}/{path}"),

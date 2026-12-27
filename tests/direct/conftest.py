@@ -6,6 +6,8 @@ Do not import `genlayer` at module level: the SDK is only on sys.path after
 
 import datetime
 import json
+import re
+from urllib.parse import quote
 
 import pytest
 
@@ -86,7 +88,7 @@ def mock_repo(vm, repo: str = REPO, commit: str = COMMIT, files: dict | None = N
     vm.mock_web(rf".*api\.github\.com/repos/{repo}/git/trees/{commit}.*",
                 {"status": github_status, "body": json.dumps(gh) if github_status == 200 else "{}"})
     for p, t in files.items():
-        esc = p.replace(".", r"\.")
+        esc = re.escape(quote(p, safe="/"))  # providers are asked for the encoded path
         vm.mock_web(rf".*cdn\.jsdelivr\.net/gh/{repo}@{commit}/{esc}$", {"status": file_status, "body": t})
         vm.mock_web(rf".*raw\.githubusercontent\.com/{repo}/{commit}/{esc}$", {"status": file_status, "body": t})
     return files

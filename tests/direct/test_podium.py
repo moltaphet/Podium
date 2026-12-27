@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 
@@ -429,3 +430,24 @@ def test_all_zero_scores_pay_nobody(setup, direct_vm, direct_alice):
     _after_judging(direct_vm)
     assert contract.finalize(eid) == []
     assert contract.get_event(eid)["returned"] == str(100 * GEN)
+
+
+# ------------------------------------------------------------------ paths with URL metacharacters
+
+@pytest.mark.parametrize("jsdelivr", [True, False])
+@pytest.mark.parametrize("name", ["src/a.py#real.py", "src/a.py?v=1.py", "src/a%2Epy.py", "src/my app.py", "src/[id].py"])
+def test_a_path_is_never_read_as_another_file(setup, direct_vm, direct_alice, name, jsdelivr):
+    """`src/a.py#real.py` must be judged by its own bytes, never by those of `src/a.py`."""
+    contract, eid = setup
+    sid = submit(direct_vm, contract, direct_alice, eid)
+    _after_submissions(direct_vm)
+    direct_vm.clear_mocks()
+    # Unencoded, the path is cut at # or ?, or decoded: a real server then answers with the decoy.
+    for host in (r"cdn\.jsdelivr\.net", r"raw\.githubusercontent\.com"):
+        direct_vm.mock_web(rf".*{host}/.*/{re.escape(name)}$", {"status": 200, "body": "print('decoy')"})
+    mock_repo(direct_vm, files={"README.md": "# app", name: "print('the selected file')\n" * 9},
+              tree_status=200 if jsdelivr else 503)
+    # Only a prompt that carries the right bytes gets an answer.
+    mock_bands(direct_vm, {"genlayer": 1, "complete": 1, "docs": 1}, pattern=r"(?s).*the selected file.*")
+    contract.score(sid)
+    assert contract.get_submission(sid)["status"] == "SCORED"

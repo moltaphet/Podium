@@ -111,7 +111,7 @@ The frontend reads `VITE_PODIUM_ADDRESS` and `VITE_PODIUM_NETWORK` (`studio-dev`
 | Path | What |
 |---|---|
 | `contracts/podium.py` | The Intelligent Contract (GenVM v0.4) |
-| `tests/direct/` | 43 direct-mode tests: config validation, deadlines, digest rules, provider fallback, every error class, validator replay, ranking, ties, rounding, payouts |
+| `tests/direct/` | 53 direct-mode tests: config validation, deadlines, digest rules, paths with URL metacharacters, provider fallback, every error class, validator replay, ranking, ties, rounding, payouts |
 | `scripts/e2e_studio.py` | Live end to end with real consensus and wei-exact balance checks |
 | `scripts/deploy_demo.py` | Deploys the contract and the demo events the live site shows |
 | `fixtures/rubric.json` | The demo rubric |
