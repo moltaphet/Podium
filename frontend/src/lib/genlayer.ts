@@ -80,7 +80,7 @@ export interface PodiumEvent {
   id: number; organizer: string; title: string; description: string; rubric: Criterion[]; max_total: number;
   split: number[]; min_score_bps: number; max_files: number; max_file_chars: number;
   submit_ends: number; judge_ends: number; pool: bigint; paid_out: bigint; returned: bigint;
-  finalized: boolean; cancelled: boolean; winners: Winner[]; submission_count: number;
+  finalized: boolean; cancelled: boolean; sponsored: boolean; winners: Winner[]; submission_count: number;
 }
 export interface EventSummary {
   id: number; title: string; pool: bigint; submit_ends: number; judge_ends: number;
@@ -123,6 +123,7 @@ export async function getEvent(id: number): Promise<PodiumEvent> {
     id: num(e.id), max_total: num(e.max_total), min_score_bps: num(e.min_score_bps),
     max_files: num(e.max_files), max_file_chars: num(e.max_file_chars),
     submit_ends: num(e.submit_ends), judge_ends: num(e.judge_ends),
+    sponsored: ((e.sponsors as unknown[]) ?? []).length > 0,
     pool: big(e.pool), paid_out: big(e.paid_out), returned: big(e.returned),
     submission_count: num(e.submission_count),
     split: ((e.split as unknown[]) ?? []).map(num),

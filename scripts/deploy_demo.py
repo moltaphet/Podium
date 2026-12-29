@@ -1,9 +1,11 @@
-"""Deploy Podium and open the three demo events the live site shows (about two hours).
+"""Deploy Podium and open the three demo events the live site shows (about 45 minutes).
 
 Usage:  ~/.venvs/genlayer/bin/python -u scripts/deploy_demo.py [studio-dev|studionet]
 
-1. "Podium launch cup": three sample entries, scored by real validators, paid out.
-2. "GenLayer builders cup": four sample entries, two scored; the other two wait for a
+1. "Podium launch cup": three sample entries, scored by real validators, paid out. A sponsor adds a
+   third of the pool and gets a third of the unpaid prize back.
+2. "GenLayer builders cup": five sample entries, three scored (one checks that a file whose name
+   holds a # is judged by its own bytes); the other two wait for a
    visitor to press "Ask validators to score" (judging stays open for 60 days).
 3. "Open call": taking submissions for 60 days, so visitors can enter a repo.
 
@@ -35,9 +37,10 @@ CUP = [  # finalized
     ("Project boilerplate (sample)", "genlayerlabs/genlayer-project-boilerplate", "e685f1f12c4c357787d48390692a654baf576f03"),
     ("Hello World (sample)", "octocat/Hello-World", "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d"),
 ]
-BUILDERS = [  # first two scored by this script, last two left for visitors
+BUILDERS = [  # first three scored by this script, last two left for visitors
     ("Intelligent Oracle (sample)", "genlayerlabs/intelligent-oracle", "01e327c11cf0cf0677a57e00988844cb2312d7ba"),
     ("Hello World (sample)", "octocat/Hello-World", "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d"),
+    ("URL path check (sample)", "moltaphet/Podium", "6d5575e2935aceadfe09cb1a9a0f096a33349d7a"),   # branch fixture/url-paths
     ("Trivia Faucet (sample)", "genlayerlabs/trivia-faucet", "6bb92a1817f1d9f48d5734b889897dd2e0509494"),
     ("Project boilerplate (sample)", "genlayerlabs/genlayer-project-boilerplate", "e685f1f12c4c357787d48390692a654baf576f03"),
 ]
@@ -148,12 +151,16 @@ for name in (".env.local", ".env.production"):
     (ROOT / "frontend" / name).write_text(f"VITE_PODIUM_ADDRESS={addr}\nVITE_PODIUM_NETWORK={network}\n")
 
 now = view("get_time")
-cup_submit = builders_submit = now + 1800
+cup_submit = now + 600
 cup = event("Podium launch cup", "Build a product where GenLayer validators have to reason, not just store data.",
-            cup_submit, cup_submit + 5400, 12 * GEN, [5000, 3000, 2000])
+            cup_submit, cup_submit + 2100, 8 * GEN, [5000, 3000, 2000])
+sponsor = create_account()
+retry(lambda: c.fund_account(sponsor.address, 6 * GEN))
+assert send(sponsor, "fund_event", [cup], 4 * GEN, landed=lambda: int(view("get_event", cup)["pool"]) == 12 * GEN), "sponsor"
+cup_ids = enter(cup, CUP)
+builders_submit = view("get_time") + 720
 builders = event("GenLayer builders cup", "Ship an Intelligent Contract that reads the web or uses an LLM, with a client people can use.",
                  builders_submit, builders_submit + 60 * DAY, 20 * GEN, [5000, 3000, 2000])
-cup_ids = enter(cup, CUP)
 builders_ids = enter(builders, BUILDERS)
 open_call = event("Open call: build on GenLayer", "Submit any public GenLayer project. Scoring opens when submissions close.",
                   view("get_time") + 60 * DAY, view("get_time") + 74 * DAY, 5 * GEN, [6000, 4000])
@@ -161,15 +168,25 @@ print("events", cup, builders, open_call, flush=True)
 
 until(cup_submit)
 for sid in cup_ids:
-    score(sid, cup_submit + 5400)
-for sid in builders_ids[:2]:
+    score(sid, cup_submit + 2100)
+until(builders_submit)
+for sid in builders_ids[:3]:
     score(sid, builders_submit + 60 * DAY)
+read = {f["path"]: (f["size"], f["chars"]) for f in view("get_submission", builders_ids[2])["digest"]["files"]}
+size, chars = read.get("src/app.py#v2.py", (0, 0))
+print("CHECK path with # judged by its own bytes", "PASS" if size > 1000 and chars == size else "FAIL", read, flush=True)
 print("BOARD cup", [(r["name"], r["total"], r["place"], r["prize"]) for r in view("leaderboard", cup)], flush=True)
 print("BOARD builders", [(r["name"], r["total"]) for r in view("leaderboard", builders)], flush=True)
 
-until(cup_submit + 5400)
-recips = [r["to"] for r in view("payout_plan", cup)["recipients"]]
+until(cup_submit + 2100)
+balance = lambda a: int(retry(lambda: c.w3.eth.get_balance(c.w3.to_checksum_address(a))))
+sponsor_before, contract_before = balance(sponsor.address), balance(addr)
+plan = view("payout_plan", cup)
+recips = [r["to"] for r in plan["recipients"]]
 send(organizer, "finalize", [cup], fees=lambda: retry(lambda: transfer_fees(c, recips)),
      landed=lambda: view("get_event", cup)["finalized"], wait="finalized")
 e = view("get_event", cup)
 print("DONE finalized", e["finalized"], "winners", e["winners"], "returned", e["returned"], flush=True)
+share = int(plan["leftover"]) * 4 // 12
+print("CHECK sponsor got its third of the unpaid prize", "PASS" if balance(sponsor.address) - sponsor_before == share > 0 else "FAIL", share, flush=True)
+print("CHECK contract paid out exactly the cup's pool", "PASS" if contract_before - balance(addr) == 12 * GEN else "FAIL", flush=True)

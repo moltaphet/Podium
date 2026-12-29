@@ -107,7 +107,7 @@ export default function EventPage({ id, wallet, onWallet }: { id: number; wallet
             {event.winners.length
               ? event.winners.map((wn) => `${placeName(wn.place)}: ${subs.find((s) => s.id === wn.submission_id)?.name ?? "#" + wn.submission_id} (${gen(wn.amount)})`).join(" · ")
               : "No team reached the prize threshold."}
-            {event.returned > 0n && ` · ${gen(event.returned)} returned to the organizer.`}
+            {event.returned > 0n && ` · ${gen(event.returned)} returned to ${event.sponsored ? "the organizer and sponsors" : "the organizer"}.`}
           </p>
         </section>
       )}
@@ -230,6 +230,7 @@ function FundForm({ busy, onFund }: { busy: boolean; onFund: (v: bigint) => Prom
     <form className="form form-inline" onSubmit={(e) => { e.preventDefault(); const v = parseFloat(amount); if (v > 0) onFund(BigInt(Math.round(v * 1e6)) * 10n ** 12n); }}>
       <label>Sponsor the pool (GEN)<input type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
       <button className="btn btn-small" disabled={busy}>Add</button>
+      <p className="small muted">At least 1% of the pool. Whatever isn't paid as prizes comes back to you in proportion.</p>
     </form>
   );
 }

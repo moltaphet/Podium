@@ -111,7 +111,7 @@ The frontend reads `VITE_PODIUM_ADDRESS` and `VITE_PODIUM_NETWORK` (`studio-dev`
 | Path | What |
 |---|---|
 | `contracts/podium.py` | The Intelligent Contract (GenVM v0.4) |
-| `tests/direct/` | 53 direct-mode tests: config validation, deadlines, digest rules, paths with URL metacharacters, provider fallback, every error class, validator replay, ranking, ties, rounding, payouts |
+| `tests/direct/` | 58 direct-mode tests: sponsor refunds, config validation, deadlines, digest rules, paths with URL metacharacters, provider fallback, every error class, validator replay, ranking, ties, rounding, payouts |
 | `scripts/e2e_studio.py` | Live end to end with real consensus and wei-exact balance checks |
 | `scripts/deploy_demo.py` | Deploys the contract and the demo events the live site shows |
 | `fixtures/rubric.json` | The demo rubric |
@@ -122,6 +122,7 @@ The frontend reads `VITE_PODIUM_ADDRESS` and `VITE_PODIUM_NETWORK` (`studio-dev`
 
 - Public GitHub repositories only. At most 100 submissions per event, 6 criteria, 5 paid places.
 - Validators read the README and the largest source files, truncated. Like a time-pressed human judge, they can miss a small file that matters.
+- Authorship is not proven on-chain: a team could enter a copy of someone else's repository. Every entry shows its repository and commit so anyone can check.
 - Demo URLs are shown to visitors but not judged. There is no human-judge criterion yet.
 - It runs on GenLayer Studio test networks, with test GEN only.
 

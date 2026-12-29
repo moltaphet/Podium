@@ -39,7 +39,7 @@ nobody has proven it missing.
 ## 3. What the model decides
 
 The prompt holds the event brief, the rubric with each level's description, and the digest.
-Repository content is wrapped between `<<<` and `>>>` (those markers are neutralised inside the
+Team name, file names and repository content are wrapped between `<<<` and `>>>` (those markers are neutralised inside the
 content) and marked as untrusted data: instructions inside it must be ignored and count against
 the team. The model returns one band per criterion, **0, 1 or 2**, and a short reason. It is
 told to pick the lower band when in doubt. Anything else (a band out of range, a missing
@@ -79,9 +79,11 @@ transparency only and is never compared.
 - Only `SCORED` teams with a total above 0 and at or above `min_score_bps` of the maximum can
   win. Unscored and `INVALID` entries never win.
 - Place *i* receives `pool × split[i] / 10000` (integer division). Unfilled places and the
-  rounding remainder go back to the organizer, so `paid_out + returned == pool` always.
+  rounding remainder go back to whoever funded the pool, in proportion to what each put in, so
+  `paid_out + returned == pool` always and an organizer can never keep a sponsor's money. The same
+  split applies when an event is cancelled. At most 20 sponsors, each adding at least 1% of the pool.
 - `finalize` can be called by anyone after judging ends. It sends each prize with
-  `gl.chain.Account(team).emit_transfer(amount)`, then returns the leftover to the organizer.
+  `gl.chain.Account(team).emit_transfer(amount)`, then returns the leftover to the funders.
 
 Because `emit_transfer` is an external message, the caller's transaction must budget one message
 allocation per recipient. `payout_plan(event_id)` lists the recipients for that.
@@ -102,4 +104,6 @@ allocation per recipient. `payout_plan(event_id)` lists the recipients for that.
   time-pressed human judge skims too, but it can miss a small file that matters. Organizers can
   raise `max_files` (up to 8) and `max_file_chars` (up to 8,000).
 - Demo URLs are shown to people but not judged.
+- Podium judges a public repository at a commit. It does not prove who wrote it: a team can enter a
+  copy of someone else's work, and every entry shows its repository and commit so people can see that.
 - No human-judge criterion yet, and no per-band appeal beyond GenLayer's own transaction appeal.
