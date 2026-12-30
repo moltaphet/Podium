@@ -55,21 +55,24 @@ If validators still disagree, nothing is stored and anyone can try again. See [d
 
 ## Verified on GenLayer Studio
 
-### The live demo (`scripts/deploy_demo.py`, 2026-12-21)
+### The live demo (`scripts/deploy_demo.py`, 2026-12-29)
 
-Contract [`0x0EB508e5B463637aD9de04bd820E3f61d77b8167`](https://explorer-studio-dev.genlayer.com/address/0x0EB508e5B463637aD9de04bd820E3f61d77b8167) on studio-dev. All five `score` calls reached consensus on the first try.
+Contract [`0x5f440379A0bFB7015c1B9e5Dc36fB304f76Db93E`](https://explorer-studio-dev.genlayer.com/address/0x5f440379A0bFB7015c1B9e5Dc36fB304f76Db93E) on studio-dev. All six `score` calls reached consensus on the first try. It replaces the 21 December contract, which put file paths into provider URLs unescaped.
 
 | Event | Team | Bands (GenLayer / complete / docs) | Total | Outcome |
 |---|---|---|---|---|
-| Podium launch cup (12 GEN, paid out) | Recount | 2 / 2 / 2 | 12/12 | 1st, **6 GEN** paid |
-| | genlayer-project-boilerplate | 2 / 2 / 1 | 11/12 | 2nd, **3.6 GEN** paid |
-| | octocat/Hello-World | 0 / 0 / 0 | 0/12 | under the 25% minimum, no prize; 2.4 GEN returned to the organizer |
+| Podium launch cup (12 GEN, 4 of them from a sponsor) | Recount | 2 / 2 / 2 | 12/12 | 1st, **6 GEN** |
+| | genlayer-project-boilerplate | 2 / 2 / 2 | 12/12 | 2nd on the tie-break (submitted later), **3.6 GEN** |
+| | octocat/Hello-World | 0 / 0 / 0 | 0/12 | under the 25% minimum, no prize |
 | GenLayer builders cup (20 GEN, judging open until Feb 2027) | intelligent-oracle | 2 / 2 / 2 | 12/12 | leading |
 | | octocat/Hello-World | 0 / 0 / 0 | 0/12 | |
+| | URL path check | 0 / 0 / 0 | 0/12 | a test fixture, see below |
 | | trivia-faucet, genlayer-project-boilerplate | | | left unscored, so visitors can trigger real consensus themselves |
 | Open call (5 GEN) | | | | taking submissions for 60 days |
 
-After `finalize`, the balances were checked on-chain: the contract held exactly the other two pools (25 GEN), and the winners had received exactly 6 and 3.6 GEN.
+**File names with `#`.** The "URL path check" entry is a [commit](https://github.com/moltaphet/Podium/tree/6d5575e2935aceadfe09cb1a9a0f096a33349d7a) that holds both `src/app.py` (36 bytes) and `src/app.py#v2.py` (1,560 bytes). The validators' stored digest lists 36 and 1,560 characters, so each file was judged by its own bytes. The old contract would have read `src/app.py` twice.
+
+After `finalize` (2026-12-30), the balances were checked on-chain: the contract paid out exactly the cup's 12 GEN. The winners' prizes were 6 and 3.6 GEN; of the unpaid 2.4 GEN, the sponsor got back exactly its third (0.8 GEN) and the organizer's share was the rest.
 
 Lesson from the first attempt: the script polled `get_time` every 30 s while a browser tab kept refreshing. Together they used up Studio's 500-requests-an-hour quota, and scoring started only after the cup's judging had closed. The contract correctly refused every late `score` call (`[EXPECTED] judging is over`). The script now sleeps on the local clock (Studio's clock matches it to a second), and the frontend stops refreshing after 20 minutes.
 
